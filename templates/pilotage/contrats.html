@@ -1,0 +1,25 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Contrats{% endblock %}
+{% block contenu %}
+<div class="titre-actions">
+  <h1>Contrats</h1>
+  {% if adhesion.peut_modifier %}<a class="bouton" href="{% url 'contrat_nouveau' %}">Nouveau contrat</a>{% endif %}
+</div>
+<form method="get" class="recherche"><input type="search" name="q" value="{{ q }}" placeholder="Rechercher par intitulé, référence, cocontractant, site"><button class="bouton secondaire">Rechercher</button></form>
+<table class="liste">
+  <thead><tr><th>Contrat</th><th>Type</th><th>Cocontractant</th><th>Site(s)</th><th>Fin</th><th>Obligations</th><th>Santé</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}{% with c=l.contrat %}
+  <tr>
+    <td><a href="{% url 'contrat_detail' c.pk %}">{{ c }}</a><br><span class="discret petit">{{ c.get_statut_display }}</span></td>
+    <td>{{ c.get_type_contrat_display }}</td>
+    <td>{{ c.cocontractant }}</td>
+    <td>{{ c.sites }}</td>
+    <td>{{ c.date_fin|date:"d/m/Y"|default:"non renseignée" }}</td>
+    <td>{{ c.nb_obligations }}</td>
+    <td>{% include "pilotage/_sante.html" with s=l.sante %}</td>
+  </tr>
+  {% endwith %}{% empty %}<tr><td colspan="7" class="discret">Aucun contrat.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

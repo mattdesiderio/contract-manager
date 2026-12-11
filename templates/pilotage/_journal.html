@@ -1,0 +1,10 @@
+{% load pilotage_tags %}
+<table class="journal">
+  {% for ev in evenements %}
+  <tr>
+    <td class="date">{{ ev.horodatage|date:"d/m/Y H:i" }}</td>
+    <td>{{ ev.utilisateur|nom }}</td>
+    <td><strong>{{ ev.action }}</strong>{% if ev.echeance and not e %} · <a href="{% url 'echeance_detail' ev.echeance.pk %}">{{ ev.echeance }}</a>{% endif %}{% if ev.detail %}<br><span class="discret">{{ ev.detail }}</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td class="discret">Aucun événement.</td></tr>{% endfor %}
+</table>

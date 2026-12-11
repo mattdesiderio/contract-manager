@@ -1,0 +1,17 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Connexion · Pilotage des contrats{% endblock %}
+{% block contenu %}
+<div class="connexion">
+  <h1>Pilotage des contrats</h1>
+  <p class="discret">Accès réservé. Connectez-vous avec vos identifiants.</p>
+  <form method="post">{% csrf_token %}
+    {% if form.non_field_errors %}<p class="message error">Identifiant ou mot de passe incorrect.</p>{% endif %}
+    <label for="id_username">Identifiant</label>
+    <input type="text" name="username" id="id_username" autofocus autocomplete="username" required value="{{ form.username.value|default:'' }}">
+    <label for="id_password">Mot de passe</label>
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="bouton">Se connecter</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Calendrier{% endblock %}
+{% block contenu %}
+<h1>Calendrier des échéances</h1>
+<form method="get" class="recherche">
+  <select name="contrat"><option value="">Tous les contrats</option>{% for c in contrats %}<option value="{{ c.pk }}" {% if contrat_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <select name="etat"><option value="">Tous les états</option>{% for k, v in etats %}<option value="{{ k }}" {% if etat == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  <select name="mois">
+    <option value="3" {% if mois == 3 %}selected{% endif %}>3 mois</option>
+    <option value="6" {% if mois == 6 %}selected{% endif %}>6 mois</option>
+    <option value="12" {% if mois == 12 %}selected{% endif %}>12 mois</option>
+    <option value="24" {% if mois == 24 %}selected{% endif %}>24 mois</option>
+    <option value="60" {% if mois == 60 %}selected{% endif %}>5 ans</option>
+  </select>
+  <button class="bouton secondaire">Filtrer</button>
+</form>
+{% for titre, liste in groupes.items %}
+<section class="carte">
+  <h2>{{ titre }}</h2>
+  {% include "pilotage/_liste_echeances.html" with liste=liste %}
+</section>
+{% empty %}<p class="discret">Aucune échéance sur la période.</p>{% endfor %}
+{% endblock %}

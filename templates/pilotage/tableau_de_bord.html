@@ -1,0 +1,44 @@
+{% extends "pilotage/base.html" %}
+{% block contenu %}
+<h1>Tableau de bord</h1>
+<p class="discret">Situation au {{ aujourd_hui|date:"j F Y" }}.</p>
+
+<div class="grille">
+  <section class="carte">
+    <h2>Santé des contrats</h2>
+    <p class="score-global">{% include "pilotage/_sante.html" with s=sante_globale %}</p>
+    <table>
+      {% for l in contrats %}
+      <tr><td><a href="{% url 'contrat_detail' l.contrat.pk %}">{{ l.contrat }}</a></td><td class="droite">{% include "pilotage/_sante.html" with s=l.sante %}</td></tr>
+      {% empty %}<tr><td>Aucun contrat. <a href="{% url 'contrat_nouveau' %}">Créer le premier contrat</a>.</td></tr>{% endfor %}
+    </table>
+    <p class="discret petit">Score : part des échéances des douze derniers mois remises à temps (une remise tardive compte pour moitié).</p>
+  </section>
+
+  <section class="carte {% if alertes %}carte-alerte{% endif %}">
+    <h2>En retard ou rejeté ({{ alertes|length }})</h2>
+    {% include "pilotage/_liste_echeances.html" with liste=alertes vide="Aucun retard ni rejet." %}
+  </section>
+
+  <section class="carte">
+    <h2>Échéances des 30 prochains jours ({{ prochaines|length }})</h2>
+    {% include "pilotage/_liste_echeances.html" with liste=prochaines vide="Rien d'exigible dans les 30 jours." %}
+    {% if a_preparer %}
+    <h3>À préparer dès maintenant</h3>
+    {% include "pilotage/_liste_echeances.html" with liste=a_preparer %}
+    {% endif %}
+  </section>
+
+  <section class="carte">
+    <h2>Rapports à venir</h2>
+    {% for r in rapports %}
+      <p><a href="{% url 'echeance_detail' r.echeance.pk %}">{{ r.echeance.obligation }}</a><br>
+      <span class="discret">{{ r.echeance.obligation.contrat }} · échéance le {{ r.echeance.date_echeance|date:"j F Y" }}</span></p>
+      {% if r.attendues %}
+      <div class="jauge"><div style="width: {% widthratio r.deposees r.attendues 100 %}%"></div></div>
+      <p class="petit discret">{{ r.deposees }} pièce(s) déposée(s) pour {{ r.attendues }} attendue(s).</p>
+      {% endif %}
+    {% empty %}<p class="discret">Aucun rapport planifié.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

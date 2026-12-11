@@ -1,0 +1,51 @@
+{% extends "pilotage/base.html" %}
+{% load pilotage_tags %}
+{% block titre %}{{ obligation }}{% endblock %}
+{% block contenu %}
+<p class="fil"><a href="{% url 'contrat_detail' obligation.contrat.pk %}">← {{ obligation.contrat }}</a></p>
+<div class="titre-actions">
+  <div>
+    <h1>{{ obligation }}</h1>
+    <p class="discret">{{ obligation.get_categorie_display }} · {{ obligation.get_periodicite_display }}{% if obligation.article %} · Art. {{ obligation.article }}{% endif %}
+    {% if obligation.a_verifier %} <span class="etiquette">à vérifier</span>{% endif %}</p>
+  </div>
+  {% if adhesion.peut_modifier %}<a class="bouton secondaire" href="{% url 'obligation_modifier' obligation.pk %}">Modifier</a>{% endif %}
+</div>
+
+<div class="grille">
+  <section class="carte">
+    <h2>Description</h2>
+    <dl class="fiche">
+      <dt>Qui doit fournir</dt><dd>{{ obligation.get_debiteur_display }}</dd>
+      <dt>Responsable</dt><dd>{{ obligation.responsable|nom:"non désigné" }}</dd>
+      <dt>Effort</dt><dd>{{ obligation.get_effort_display }}</dd>
+      <dt>Pénalité</dt><dd>{{ obligation.penalite|default:"non renseignée" }}</dd>
+      <dt>Origine</dt><dd>{{ obligation.get_source_display }}</dd>
+    </dl>
+    {% if obligation.description %}<p>{{ obligation.description|linebreaksbr }}</p>{% endif %}
+  </section>
+  <section class="carte">
+    <h2>Pièces attendues</h2>
+    {% if obligation.liste_pieces_attendues %}
+    <ul>{% for p in obligation.liste_pieces_attendues %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% else %}<p class="discret">Non précisées.</p>{% endif %}
+  </section>
+</div>
+
+<section class="carte">
+  <h2>Échéances</h2>
+  <table class="liste">
+    <thead><tr><th>Date</th><th>Pièces</th><th>Remise</th><th>État</th></tr></thead>
+    <tbody>
+    {% for e in echeances %}
+    <tr>
+      <td><a href="{% url 'echeance_detail' e.pk %}">{{ e.date_echeance|date:"d/m/Y" }}</a></td>
+      <td>{{ e.nb_pieces }}</td>
+      <td>{% if e.remis_le %}{{ e.remis_le|date:"d/m/Y H:i" }}{% endif %}</td>
+      <td>{% include "pilotage/_etat.html" %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="4" class="discret">Aucune échéance.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
