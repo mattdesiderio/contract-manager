@@ -20,11 +20,23 @@ Le **calendrier** liste les échéances par mois, filtrables par contrat et par 
 
 Le **journal** horodate chaque action (création, dépôt, remise, rejet, modification). Il s'exporte en CSV et sert de preuve en cas de contestation.
 
-L'accès se fait par identifiant et mot de passe. Les pièces ne sont jamais servies publiquement : chaque téléchargement vérifie l'organisation de l'utilisateur.
+Les pièces ne sont jamais servies publiquement : chaque téléchargement vérifie l'organisation de l'utilisateur.
+
+## Connexion sans mot de passe
+
+L'utilisateur saisit son adresse électronique et reçoit un code de huit chiffres, valable dix minutes et utilisable une seule fois. Aucun mot de passe n'est créé ni transmis. L'administration Django (`/admin/`) passe par la même connexion.
+
+Les protections sont les suivantes. Le code est tiré au hasard par le module `secrets` et seule son empreinte HMAC-SHA256 est conservée en base. Cinq essais erronés invalident le code. Un nouveau code invalide le précédent. Un compte ne peut pas demander plus de cinq codes par quart d'heure, une adresse IP pas plus de vingt. La page répond de la même façon qu'un compte existe ou non, ce qui évite de révéler les adresses enregistrées. La redirection après connexion refuse les adresses extérieures au site.
+
+L'administrateur d'une organisation crée les accès depuis la page **Utilisateurs** : adresse, nom et rôle. L'utilisateur reçoit une invitation par courriel et se connecte aussitôt avec son adresse. Une personne déjà inscrite pour une autre organisation est simplement rattachée à la nouvelle, avec un rôle propre. L'organisation garde toujours au moins un administrateur.
+
+Le code envoyé par courriel prouve la possession de la boîte de messagerie. Il pourra être complété plus tard par un second facteur (application d'authentification ou clé de sécurité) pour les comptes les plus sensibles.
+
+**Envoi des courriels.** Il se configure par les variables `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` et `DEFAULT_FROM_EMAIL`. Tout service SMTP convient : celui de l'hébergeur, Brevo, Mailjet, Scaleway Transactional Email, etc. Sans configuration, les courriels sont écrits dans les journaux du serveur, ce qui suffit pour un premier démarrage. En secours, une personne ayant accès au serveur peut générer un code avec `python manage.py code_connexion adresse@exemple.fr`.
 
 ## Préparé pour la suite, sans être encore ouvert
 
-Toutes les données sont rattachées à une **organisation**. Un utilisateur peut appartenir à plusieurs organisations avec un rôle par organisation : administrateur, contributeur ou lecteur. Le lecteur consulte sans modifier. Ce socle accueillera l'inscription en libre-service, l'abonnement et l'invitation de l'autre partie au contrat sans refonte du modèle de données. À ce stade, les comptes se créent par l'administration (`/admin/`) ou par la commande `creer_admin`.
+Toutes les données sont rattachées à une **organisation**. Un utilisateur peut appartenir à plusieurs organisations avec un rôle par organisation : administrateur, contributeur ou lecteur. Le lecteur consulte sans modifier. Ce socle accueillera l'inscription en libre-service, l'abonnement et l'invitation de l'autre partie au contrat sans refonte du modèle de données. Le premier administrateur se crée avec la commande `creer_admin` ; les suivants depuis la page Utilisateurs.
 
 Le champ « origine » des obligations distingue déjà la saisie manuelle de l'extraction automatique, qui viendra avec l'assistant d'intégration des contrats.
 
@@ -45,12 +57,12 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export DJANGO_DEBUG=1
 python manage.py migrate
-python manage.py creer_admin --username matthieu --password "un-mot-de-passe-solide" --prenom Matthieu
+python manage.py creer_admin --email prenom.nom@exemple.fr --prenom Matthieu
 python manage.py donnees_demo
 python manage.py runserver
 ```
 
-L'application répond sur http://127.0.0.1:8000.
+L'application répond sur http://127.0.0.1:8000. En local, le code de connexion s'affiche dans le terminal où tourne le serveur.
 
 Les tests se lancent avec `python manage.py test`. Ils tournent aussi automatiquement sur GitHub à chaque pull request.
 
@@ -67,7 +79,7 @@ cp .env.example .env      # puis renseigner les valeurs
 docker compose up -d --build
 ```
 
-Au démarrage, le conteneur applique les migrations, crée le compte administrateur décrit dans `.env` et charge les données de démarrage si elles sont absentes. L'application écoute sur le port 8000. Un proxy HTTPS placé devant (Caddy, Nginx, Traefik ou celui de l'hébergeur) la publie sur le nom de domaine retenu.
+Au démarrage, le conteneur applique les migrations, crée le compte administrateur décrit dans `.env` (`CM_ADMIN_EMAIL`) et charge les données de démarrage si elles sont absentes. L'application écoute sur le port 8000. Un proxy HTTPS placé devant (Caddy, Nginx, Traefik ou celui de l'hébergeur) la publie sur le nom de domaine retenu.
 
 Deux volumes conservent les données : `donnees_pg` pour la base, `pieces` pour les fichiers déposés. Ce sont eux qu'il faut sauvegarder.
 
@@ -99,7 +111,7 @@ docker/            script de démarrage du conteneur
 ## Prochaines étapes envisagées
 
 1. Intégrer le contrat signé de SPC Côte d'Albâtre, ses annexes et ses avenants, puis remplacer les données provisoires.
-2. Alertes par courriel (immédiates ou récapitulatif hebdomadaire).
+2. Alertes par courriel (immédiates ou récapitulatif hebdomadaire), en réutilisant la configuration SMTP de la connexion.
 3. Assistant d'intégration : extraction des obligations depuis le texte du contrat, avec citation de l'article, score de confiance et file de vérification.
 4. Dossier de préparation du rapport annuel, chapitre par chapitre, puis assistant de rédaction.
 5. Invitation de l'autre partie au contrat, puis inscription en libre-service.

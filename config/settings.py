@@ -117,6 +117,30 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Connexion par courriel et code à usage unique.
+CM_NOM_APPLICATION = os.environ.get("CM_NOM_APPLICATION", "Pilotage des contrats")
+CM_URL_SITE = os.environ.get("CM_URL_SITE", "http://127.0.0.1:8000").rstrip("/")
+CM_LONGUEUR_CODE = int(os.environ.get("CM_LONGUEUR_CODE", "8"))
+# Mettre 1 uniquement derrière un proxy qui renseigne X-Forwarded-For.
+CM_PROXY_DE_CONFIANCE = env_bool("CM_PROXY_DE_CONFIANCE", False)
+
+# Courriel. Sans serveur SMTP configuré, les messages sont écrits dans les journaux
+# du serveur (backend console) : pratique pour démarrer, à remplacer avant d'ouvrir à d'autres.
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend"
+    if os.environ.get("EMAIL_HOST")
+    else "django.core.mail.backends.console.EmailBackend",
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Pilotage des contrats <ne-pas-repondre@localhost>")
+
 LOGIN_URL = "connexion"
 LOGIN_REDIRECT_URL = "tableau_de_bord"
 LOGOUT_REDIRECT_URL = "connexion"

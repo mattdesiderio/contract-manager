@@ -114,3 +114,4 @@ details summary { cursor: pointer; color: var(--marine); margin-top: .5rem; }
   dl.fiche { grid-template-columns: 1fr; }
   .liste thead { display: none; }
 }
+.connexion input.code { font-size: 1.6rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }

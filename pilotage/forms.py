@@ -120,3 +120,57 @@ class RemiseForm(forms.Form):
 
 class RejetForm(forms.Form):
     motif = forms.CharField(label="Motif du rejet", widget=forms.Textarea(attrs={"rows": 3}))
+
+
+# Connexion et utilisateurs -------------------------------------------------
+
+
+class DemandeCodeForm(forms.Form):
+    email = forms.EmailField(
+        label="Adresse électronique",
+        widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"}),
+    )
+
+
+class SaisieCodeForm(forms.Form):
+    code = forms.CharField(
+        label="Code reçu par courriel",
+        max_length=12,
+        widget=forms.TextInput(
+            attrs={"autofocus": True, "autocomplete": "one-time-code", "inputmode": "numeric", "pattern": "[0-9 ]*"}
+        ),
+    )
+
+
+class UtilisateurForm(forms.Form):
+    email = forms.EmailField(label="Adresse électronique")
+    prenom = forms.CharField(label="Prénom", max_length=150, required=False)
+    nom = forms.CharField(label="Nom", max_length=150, required=False)
+    role = forms.ChoiceField(label="Rôle", choices=[])
+
+    def __init__(self, *args, membre=None, **kwargs):
+        from .models import Membre
+
+        super().__init__(*args, **kwargs)
+        self.fields["role"].choices = Membre.Role.choices
+        self.fields["role"].initial = Membre.Role.CONTRIBUTEUR
+        self.membre = membre
+        if membre:
+            u = membre.utilisateur
+            self.initial.update({"email": u.email, "prenom": u.first_name, "nom": u.last_name, "role": membre.role})
+            # Un compte partagé avec d'autres organisations ne se modifie pas d'ici.
+            if u.adhesions.exclude(organisation=membre.organisation).exists():
+                for champ in ("email", "prenom", "nom"):
+                    self.fields[champ].disabled = True
+                self.fields["email"].help_text = "Compte rattaché à d'autres organisations : identité non modifiable ici."
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        existants = get_user_model().objects.filter(email__iexact=email)
+        if self.membre:
+            existants = existants.exclude(pk=self.membre.utilisateur_id)
+            if existants.exists():
+                raise forms.ValidationError("Cette adresse est déjà utilisée par un autre compte.")
+        elif existants.count() > 1:
+            raise forms.ValidationError("Plusieurs comptes partagent cette adresse : contactez l'éditeur.")
+        return email

@@ -1,0 +1,31 @@
+{% extends "pilotage/base.html" %}
+{% load pilotage_tags %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<h1>Utilisateurs · {{ organisation }}</h1>
+<p class="discret">Chaque utilisateur se connecte avec son adresse électronique et un code à usage unique. Aucun mot de passe n'est à transmettre.</p>
+<section class="carte">
+  <table class="liste">
+    <thead><tr><th>Nom</th><th>Adresse</th><th>Rôle</th><th>Dernière connexion</th><th></th></tr></thead>
+    <tbody>
+    {% for m in membres %}
+    <tr>
+      <td>{{ m.utilisateur|nom }}</td>
+      <td>{{ m.utilisateur.email }}</td>
+      <td>{{ m.get_role_display }}</td>
+      <td>{{ m.utilisateur.last_login|date:"d/m/Y H:i"|default:"jamais" }}</td>
+      <td class="droite"><a href="{% url 'utilisateur_modifier' m.pk %}">Modifier</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="petit discret">Administrateur : gère les contrats et les utilisateurs. Contributeur : dépose les pièces et met à jour les échéances. Lecteur : consulte seulement.</p>
+</section>
+<section class="carte">
+  <h2>Ajouter un utilisateur</h2>
+  <form method="post" class="formulaire">{% csrf_token %}
+    {{ form.as_div }}
+    <button class="bouton">Créer l'accès et envoyer l'invitation</button>
+  </form>
+</section>
+{% endblock %}

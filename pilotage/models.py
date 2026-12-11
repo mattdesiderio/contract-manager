@@ -448,3 +448,30 @@ def calculer_sante(echeances, aujourd_hui=None):
         "rejets": rejets,
         "a_traiter": len(a_traiter),
     }
+
+
+class CodeConnexion(models.Model):
+    """Code à usage unique envoyé par courriel pour se connecter.
+
+    Le code n'est jamais stocké en clair : seule son empreinte HMAC est conservée.
+    """
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="codes_connexion")
+    empreinte = models.CharField(max_length=64)
+    cree_le = models.DateTimeField(default=timezone.now)
+    expire_le = models.DateTimeField()
+    tentatives = models.PositiveSmallIntegerField(default=0)
+    utilise_le = models.DateTimeField(null=True, blank=True)
+    invalide = models.BooleanField(default=False)
+    adresse_ip = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        indexes = [models.Index(fields=["adresse_ip", "cree_le"])]
+
+    def __str__(self):
+        return f"Code de {self.utilisateur} du {self.cree_le:%d/%m/%Y %H:%M}"
+
+    @property
+    def utilisable(self):
+        return not self.invalide and self.utilise_le is None and timezone.now() < self.expire_le

@@ -3,15 +3,13 @@
 {% block contenu %}
 <div class="connexion">
   <h1>Pilotage des contrats</h1>
-  <p class="discret">Accès réservé. Connectez-vous avec vos identifiants.</p>
+  <p class="discret">Saisissez votre adresse électronique. Vous recevrez un code de connexion à usage unique.</p>
   <form method="post">{% csrf_token %}
-    {% if form.non_field_errors %}<p class="message error">Identifiant ou mot de passe incorrect.</p>{% endif %}
-    <label for="id_username">Identifiant</label>
-    <input type="text" name="username" id="id_username" autofocus autocomplete="username" required value="{{ form.username.value|default:'' }}">
-    <label for="id_password">Mot de passe</label>
-    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    <label for="id_email">Adresse électronique</label>
+    <input type="email" name="email" id="id_email" autofocus autocomplete="email" required value="{{ form.email.value|default:'' }}">
+    {% if form.email.errors %}<p class="message error">{{ form.email.errors.0 }}</p>{% endif %}
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="bouton">Se connecter</button>
+    <button type="submit" class="bouton">Recevoir un code</button>
   </form>
 </div>
 {% endblock %}

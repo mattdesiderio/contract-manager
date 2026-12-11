@@ -26,7 +26,8 @@
       </form>
       {% else %}<span class="org">{{ organisation }}</span>{% endif %}
     {% endif %}
-    <a href="{% url 'mot_de_passe' %}" title="Changer de mot de passe">{{ user|nom }}</a>
+    <span>{{ user|nom }}</span>
+    {% if adhesion.est_admin %}<a href="{% url 'utilisateurs' %}">Utilisateurs</a>{% endif %}
     {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
     <form method="post" action="{% url 'deconnexion' %}" class="en-ligne">{% csrf_token %}<button class="lien">Déconnexion</button></form>
   </div>

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Contrat, DocumentContractuel, Echeance, Evenement, Membre, Obligation, Organisation, Piece
+from .models import CodeConnexion, Contrat, DocumentContractuel, Echeance, Evenement, Membre, Obligation, Organisation, Piece
 
 
 class MembreInline(admin.TabularInline):
@@ -60,4 +60,16 @@ class EvenementAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(CodeConnexion)
+class CodeConnexionAdmin(admin.ModelAdmin):
+    list_display = ("utilisateur", "cree_le", "expire_le", "tentatives", "utilise_le", "invalide", "adresse_ip")
+    exclude = ("empreinte",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
         return False
