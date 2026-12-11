@@ -1,0 +1,13 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+{% if retour %}<p class="fil"><a href="{{ retour.get_absolute_url }}">← {{ retour }}</a></p>{% endif %}
+<h1>{{ titre }}</h1>
+<form method="post" enctype="multipart/form-data" class="formulaire">{% csrf_token %}
+  {{ form.as_div }}
+  <div class="actions">
+    <button type="submit" class="bouton">Enregistrer</button>
+    {% if retour %}<a href="{{ retour.get_absolute_url }}">Annuler</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

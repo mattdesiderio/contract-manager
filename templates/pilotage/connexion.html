@@ -1,0 +1,15 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Connexion · Pilotage des contrats{% endblock %}
+{% block contenu %}
+<div class="connexion">
+  <h1>Pilotage des contrats</h1>
+  <p class="discret">Saisissez votre adresse électronique. Vous recevrez un code de connexion à usage unique.</p>
+  <form method="post">{% csrf_token %}
+    <label for="id_email">Adresse électronique</label>
+    <input type="email" name="email" id="id_email" autofocus autocomplete="email" required value="{{ form.email.value|default:'' }}">
+    {% if form.email.errors %}<p class="message error">{{ form.email.errors.0 }}</p>{% endif %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="bouton">Recevoir un code</button>
+  </form>
+</div>
+{% endblock %}

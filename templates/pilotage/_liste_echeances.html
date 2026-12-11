@@ -1,0 +1,11 @@
+{% if liste %}
+<table class="echeances">
+  {% for e in liste %}
+  <tr>
+    <td class="date">{{ e.date_echeance|date:"d/m/Y" }}</td>
+    <td><a href="{% url 'echeance_detail' e.pk %}">{{ e.obligation }}</a>{% if not contrat %}<br><span class="discret petit">{{ e.obligation.contrat }}</span>{% endif %}</td>
+    <td class="droite">{% include "pilotage/_etat.html" %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% elif vide %}<p class="discret">{{ vide }}</p>{% endif %}

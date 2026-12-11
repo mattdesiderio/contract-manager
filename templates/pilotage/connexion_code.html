@@ -1,0 +1,14 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Code de connexion · Pilotage des contrats{% endblock %}
+{% block contenu %}
+<div class="connexion">
+  <h1>Saisissez votre code</h1>
+  <p class="discret">Si un compte correspond à <strong>{{ email }}</strong>, un code de {{ longueur }} chiffres vient d'y être envoyé. Il est valable {{ minutes }} minutes.</p>
+  <form method="post">{% csrf_token %}
+    <label for="id_code">Code reçu par courriel</label>
+    <input type="text" name="code" id="id_code" class="code" autofocus autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" required>
+    <button type="submit" class="bouton">Se connecter</button>
+  </form>
+  <p class="petit"><a href="{% url 'connexion' %}">Changer d'adresse ou recevoir un nouveau code</a></p>
+</div>
+{% endblock %}

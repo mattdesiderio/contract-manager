@@ -1,0 +1,16 @@
+{% extends "pilotage/base.html" %}
+{% load pilotage_tags %}
+{% block titre %}Modifier un utilisateur{% endblock %}
+{% block contenu %}
+<p class="fil"><a href="{% url 'utilisateurs' %}">← Utilisateurs</a></p>
+<h1>{{ membre.utilisateur|nom }}</h1>
+<form method="post" class="formulaire">{% csrf_token %}
+  {{ form.as_div }}
+  <div class="actions"><button class="bouton">Enregistrer</button><a href="{% url 'utilisateurs' %}">Annuler</a></div>
+</form>
+{% if membre.utilisateur != user %}
+<form method="post" action="{% url 'utilisateur_retirer' membre.pk %}" class="actions-secondaires">{% csrf_token %}
+  <button class="lien">Retirer l'accès à {{ organisation }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+<span class="sante sante-{{ s.palier }}" title="{{ s.echues }} échéance(s) échue(s) sur 12 mois, {{ s.retards }} en retard, {{ s.rejets }} rejetée(s)">{% if s.score is not None %}{{ s.score }}/100 · {% endif %}{{ s.libelle }}</span>

@@ -1,0 +1,80 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}{{ contrat }}{% endblock %}
+{% block contenu %}
+<p class="fil"><a href="{% url 'contrats' %}">← Contrats</a></p>
+<div class="titre-actions">
+  <div>
+    <h1>{{ contrat }}</h1>
+    <p class="discret">{{ contrat.get_type_contrat_display }} · {{ contrat.get_statut_display }}{% if contrat.reference %} · {{ contrat.reference }}{% endif %}</p>
+  </div>
+  <div>{% include "pilotage/_sante.html" with s=sante %}</div>
+</div>
+
+{% if contrat.notes %}<p class="note">{{ contrat.notes|linebreaksbr }}</p>{% endif %}
+
+<div class="grille">
+  <section class="carte">
+    <h2>Fiche du contrat</h2>
+    <dl class="fiche">
+      <dt>Autorité concédante</dt><dd>{{ contrat.autorite }}</dd>
+      <dt>Titulaire</dt><dd>{{ contrat.titulaire }}</dd>
+      <dt>Notre rôle</dt><dd>{{ contrat.get_role_organisation_display }}</dd>
+      <dt>Site(s)</dt><dd>{{ contrat.sites|default:"non renseigné" }}</dd>
+      <dt>Signature</dt><dd>{{ contrat.date_signature|date:"j F Y"|default:"non renseignée" }}</dd>
+      <dt>Prise d'effet</dt><dd>{{ contrat.date_effet|date:"j F Y"|default:"non renseignée" }}</dd>
+      <dt>Fin du contrat</dt><dd>{{ contrat.date_fin|date:"j F Y"|default:"non renseignée" }}</dd>
+      <dt>Mode de remise</dt><dd>{% if contrat.remise_electronique %}Remise électronique admise{% else %}<strong>Envoi papier ou recommandé exigé</strong>{% endif %}</dd>
+    </dl>
+    {% if contrat.objet %}<p>{{ contrat.objet|linebreaksbr }}</p>{% endif %}
+    {% if adhesion.peut_modifier %}<p><a href="{% url 'contrat_modifier' contrat.pk %}">Modifier la fiche</a></p>{% endif %}
+  </section>
+
+  <section class="carte">
+    <h2>Documents contractuels</h2>
+    {% for d in documents %}
+      <p><a href="{% url 'document_telecharger' d.pk %}">{{ d.titre }}</a><br><span class="discret petit">{{ d.get_nature_display }}{% if d.numero %} n° {{ d.numero }}{% endif %}{% if d.date_document %} du {{ d.date_document|date:"d/m/Y" }}{% endif %}</span></p>
+    {% empty %}<p class="discret">Aucun document. Déposez le contrat signé, ses annexes et ses avenants.</p>{% endfor %}
+    {% if adhesion.peut_modifier %}
+    <details><summary>Ajouter un document</summary>
+      <form method="post" action="{% url 'document_ajouter' contrat.pk %}" enctype="multipart/form-data" class="formulaire compact">{% csrf_token %}
+        {{ document_form.as_div }}
+        <button class="bouton">Ajouter</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+</div>
+
+<section class="carte">
+  <div class="titre-actions">
+    <h2>Obligations ({{ obligations|length }})</h2>
+    {% if adhesion.peut_modifier %}<a class="bouton" href="{% url 'obligation_nouvelle' contrat.pk %}">Ajouter une obligation</a>{% endif %}
+  </div>
+  <table class="liste">
+    <thead><tr><th>Obligation</th><th>Article</th><th>Qui</th><th>Périodicité</th><th>Prochaine échéance</th><th>État</th></tr></thead>
+    <tbody>
+    {% for l in obligations %}{% with o=l.obligation e=l.prochaine %}
+    <tr class="{% if not o.active %}inactive{% endif %}">
+      <td><a href="{% url 'obligation_detail' o.pk %}">{{ o }}</a>
+        <br><span class="discret petit">{{ o.get_categorie_display }}</span>
+        {% if o.a_verifier %} <span class="etiquette">à vérifier</span>{% endif %}
+        {% if not o.active %} <span class="etiquette">inactive</span>{% endif %}</td>
+      <td>{{ o.article }}</td>
+      <td>{{ o.get_debiteur_display }}</td>
+      <td>{{ o.get_periodicite_display }}</td>
+      <td>{% if e %}<a href="{% url 'echeance_detail' e.pk %}">{{ e.date_echeance|date:"d/m/Y" }}</a>{% else %}<span class="discret">aucune</span>{% endif %}</td>
+      <td>{% if e %}{% include "pilotage/_etat.html" %}{% endif %}</td>
+    </tr>
+    {% endwith %}{% empty %}<tr><td colspan="6" class="discret">Aucune obligation saisie.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="carte">
+  <div class="titre-actions">
+    <h2>Journal</h2>
+    <a href="{% url 'journal_csv' contrat.pk %}">Exporter le journal complet (CSV)</a>
+  </div>
+  {% include "pilotage/_journal.html" with evenements=evenements %}
+</section>
+{% endblock %}

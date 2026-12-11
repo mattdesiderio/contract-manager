@@ -1,0 +1,41 @@
+{% load static pilotage_tags %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Pilotage des contrats{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'pilotage.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<header class="entete">
+  <a class="marque" href="{% url 'tableau_de_bord' %}">Pilotage des contrats <span class="beta">bêta</span></a>
+  <nav>
+    <a href="{% url 'tableau_de_bord' %}" {% if request.resolver_match.url_name == 'tableau_de_bord' %}class="actif"{% endif %}>Tableau de bord</a>
+    <a href="{% url 'contrats' %}" {% if 'contrat' in request.resolver_match.url_name or 'obligation' in request.resolver_match.url_name %}class="actif"{% endif %}>Contrats</a>
+    <a href="{% url 'calendrier' %}" {% if request.resolver_match.url_name == 'calendrier' %}class="actif"{% endif %}>Calendrier</a>
+  </nav>
+  <div class="compte">
+    {% if organisation %}
+      {% if autres_adhesions %}
+      <form method="post" action="{% url 'changer_organisation' %}" class="en-ligne">{% csrf_token %}
+        <select name="organisation" onchange="this.form.submit()">
+          <option value="{{ organisation.pk }}" selected>{{ organisation }}</option>
+          {% for a in autres_adhesions %}<option value="{{ a.organisation.pk }}">{{ a.organisation }}</option>{% endfor %}
+        </select>
+      </form>
+      {% else %}<span class="org">{{ organisation }}</span>{% endif %}
+    {% endif %}
+    <span>{{ user|nom }}</span>
+    {% if adhesion.est_admin %}<a href="{% url 'utilisateurs' %}">Utilisateurs</a>{% endif %}
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+    <form method="post" action="{% url 'deconnexion' %}" class="en-ligne">{% csrf_token %}<button class="lien">Déconnexion</button></form>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% if messages %}<div class="messages">{% for m in messages %}<p class="message {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% block contenu %}{% endblock %}
+</main>
+</body>
+</html>

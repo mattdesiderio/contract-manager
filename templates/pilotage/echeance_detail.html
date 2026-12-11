@@ -1,0 +1,72 @@
+{% extends "pilotage/base.html" %}
+{% load pilotage_tags %}
+{% block titre %}{{ obligation }} · {{ e.date_echeance|date:"d/m/Y" }}{% endblock %}
+{% block contenu %}
+<p class="fil"><a href="{% url 'contrat_detail' contrat.pk %}">{{ contrat }}</a> › <a href="{% url 'obligation_detail' obligation.pk %}">{{ obligation }}</a></p>
+<div class="titre-actions">
+  <div>
+    <h1>{{ obligation }}</h1>
+    <p class="discret">Échéance du {{ e.date_echeance|date:"l j F Y" }}{% if e.etat_courant == "a_venir" or e.etat_courant == "a_traiter" %} · dans {{ e.jours_restants }} jour(s){% endif %}</p>
+  </div>
+  <div class="etat-grand">{% include "pilotage/_etat.html" %}</div>
+</div>
+
+{% if e.statut == "rejete" and e.commentaire %}<p class="message error"><strong>Motif du rejet :</strong> {{ e.commentaire }}</p>{% endif %}
+{% if e.statut == "remis" %}<p class="message success">Remis le {{ e.remis_le|date:"j F Y à H:i" }} par {{ e.remis_par|nom }}{% if e.remis_en_retard %} (après l'échéance){% endif %}.{% if e.commentaire %} {{ e.commentaire }}{% endif %}</p>{% endif %}
+{% if envoi_postal and e.statut != "remis" %}<p class="message warning"><strong>Envoi postal obligatoire.</strong> Le contrat exige une remise papier ou en recommandé. La plateforme conserve les pièces et la trace, l'envoi reste à faire par courrier.</p>{% endif %}
+
+<div class="grille">
+  <section class="carte">
+    <h2>Pièces déposées ({{ pieces|length }})</h2>
+    {% for p in pieces %}
+      <p><a href="{% url 'piece_telecharger' p.pk %}">{{ p.nom }}</a><br><span class="discret petit">{{ p.depose_par|nom }}, le {{ p.depose_le|date:"d/m/Y H:i" }}</span></p>
+    {% empty %}<p class="discret">Aucune pièce.</p>{% endfor %}
+    {% if obligation.liste_pieces_attendues %}
+      <h3>Attendues</h3>
+      <ul class="petit">{% for p in obligation.liste_pieces_attendues %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if adhesion.peut_modifier and e.statut != "remis" and e.statut != "sans_objet" %}
+    <form method="post" enctype="multipart/form-data" class="formulaire compact">{% csrf_token %}
+      <input type="hidden" name="action" value="deposer">
+      {{ depot_form.as_div }}
+      <button class="bouton">Déposer</button>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if adhesion.peut_modifier %}
+  <section class="carte">
+    <h2>Actions</h2>
+    {% if e.statut == "en_attente" or e.statut == "rejete" %}
+    <form method="post" class="formulaire compact">{% csrf_token %}
+      <input type="hidden" name="action" value="remettre">
+      {{ remise_form.as_div }}
+      <button class="bouton">Marquer comme remis</button>
+    </form>
+    {% endif %}
+    {% if e.statut == "remis" %}
+    <details><summary>Enregistrer un rejet du cocontractant</summary>
+      <form method="post" class="formulaire compact">{% csrf_token %}
+        <input type="hidden" name="action" value="rejeter">
+        {{ rejet_form.as_div }}
+        <button class="bouton danger">Enregistrer le rejet</button>
+      </form>
+    </details>
+    {% endif %}
+    <div class="actions-secondaires">
+      {% if e.statut != "en_attente" %}
+      <form method="post" class="en-ligne">{% csrf_token %}<input type="hidden" name="action" value="rouvrir"><button class="lien">Rouvrir l'échéance</button></form>
+      {% endif %}
+      {% if e.statut == "en_attente" %}
+      <form method="post" class="en-ligne">{% csrf_token %}<input type="hidden" name="action" value="sans_objet"><button class="lien">Déclarer sans objet</button></form>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<section class="carte">
+  <h2>Historique</h2>
+  {% include "pilotage/_journal.html" with evenements=evenements %}
+</section>
+{% endblock %}
